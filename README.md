@@ -1,5 +1,65 @@
 # Plejd integration for Home Assistant
 
+> ## ⚠️ This is the `leiklier` reliability fork
+>
+> This is a fork of [thomasloven/hass-plejd](https://github.com/thomasloven/hass-plejd)
+> (and its companion library [thomasloven/pyplejd](https://github.com/thomasloven/pyplejd)),
+> carrying reliability patches aimed at integrations that issue frequent small
+> brightness adjustments. It keeps the `plejd` domain and is a **drop-in
+> replacement** for the upstream integration — an existing config entry keeps
+> working after switching.
+>
+> ### What this fork changes
+>
+> Integration (`hass-plejd`):
+> - Declares `LightEntityFeature.TRANSITION` and passes `transition` through
+>   (including fade-to-off), so fade requests are no longer silently stripped by
+>   Home Assistant.
+> - Maps failed mesh writes to `HomeAssistantError`, so a dropped command fails
+>   the service call visibly instead of silently no-op-ing.
+> - **Vendors** the forked `pyplejd` into `custom_components/plejd/pyplejd/` and
+>   imports it relatively, so the fork's library code always runs even if an
+>   older upstream `pyplejd` is already installed in the environment. The
+>   [pyplejd fork repo](https://github.com/leiklier/pyplejd) is the source of
+>   truth; the vendored copy is refreshed with `scripts/sync_vendor.sh`.
+>
+> Library (`pyplejd`, on branch `reliability`, tag `v0.22.0-fork.2`):
+> - `PlejdMesh.connected` now checks the link is actually live (`is_connected`),
+>   not merely that a client handle exists.
+> - Writes surface a typed `PlejdWriteError` after one quick reconnect-and-retry
+>   instead of being silently dropped.
+> - Gateway selection refreshes the `BLEDevice` handle on every advertisement and
+>   decays stored RSSI over time (5-minute half-life) instead of keeping an
+>   all-time maximum.
+> - The `connect → disconnect → sleep(5) → connect` firmware workaround is now
+>   opt-in (default off), with automatic fallback to it if a direct
+>   authentication fails (aligns with upstream pyplejd PR #23).
+> - Adds software `transition` support: a cancellable per-device brightness ramp
+>   (~150 ms steps), latest-command-cancels-previous.
+> - Adds an experimental group/room dim write API (untested on live hardware).
+>
+> ### Installing this fork via HACS
+>
+> This fork shadows the upstream integration (same `plejd` domain), so remove or
+> disable the upstream `Plejd` HACS repository first to avoid two copies of the
+> `plejd` custom component.
+>
+> 1. HACS → three-dot menu → **Custom repositories**.
+> 2. Add repository URL `https://github.com/leiklier/hass-plejd`, category
+>    **Integration**.
+> 3. Install **Plejd BLE** from HACS (it will show version `0.22.0-fork.1`).
+> 4. Restart Home Assistant. Your existing Plejd config entry is preserved.
+>
+> The forked `pyplejd` library is bundled with the integration (vendored), so
+> no extra download or outbound git access is required at install time. The only
+> pip requirement is `pydantic` (already present in Home Assistant).
+>
+> No live-hardware BLE testing has been performed on these patches; they are
+> covered by unit tests only and are intended for a live soak before any upstream
+> submission.
+
+---
+
 <img src="https://github.com/thomasloven/hass_plejd/assets/1299821/39d94f4b-bb56-43b3-9177-5be20cd91508" width="50%">
 
 Connects to your [Plejd](https://www.plejd.com) devices using your Home Assistant Bluetooth.
