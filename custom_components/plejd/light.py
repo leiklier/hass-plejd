@@ -1,9 +1,16 @@
 """Support for Plejd lights."""
 
-from homeassistant.components.light import LightEntity, ColorMode
+from homeassistant.components.light import (
+    LightEntity,
+    LightEntityFeature,
+    ColorMode,
+)
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import callback, HomeAssistant
+from homeassistant.exceptions import HomeAssistantError
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
+
+from pyplejd import PlejdWriteError
 
 from .plejd_site import dt, get_plejd_site_from_config_entry, PlejdSite
 from .plejd_entity import PlejdDeviceBaseEntity
@@ -30,6 +37,8 @@ async def async_setup_entry(
 
 class PlejdLight(PlejdDeviceBaseEntity, LightEntity):
     """Representation of a Plejd light."""
+
+    _attr_supported_features = LightEntityFeature.TRANSITION
 
     def __init__(self, device: dt.PlejdLight) -> None:
         """Set up light."""
@@ -78,12 +87,23 @@ class PlejdLight(PlejdDeviceBaseEntity, LightEntity):
         brightness: int | None = None,
         color_temp: int | None = None,
         color_temp_kelvin: int | None = None,
+        transition: float | None = None,
         **_,
     ) -> None:
         """Turn the light on."""
         ct = 1e6 / color_temp_kelvin if color_temp_kelvin else color_temp
-        await self.device.turn_on(brightness, ct)
+        try:
+            await self.device.turn_on(brightness, ct, transition=transition)
+        except PlejdWriteError as err:
+            raise HomeAssistantError(
+                f"Failed to send command to Plejd light {self.name}: {err}"
+            ) from err
 
     async def async_turn_off(self, **_) -> None:
         """Turn the light off."""
-        await self.device.turn_off()
+        try:
+            await self.device.turn_off()
+        except PlejdWriteError as err:
+            raise HomeAssistantError(
+                f"Failed to send command to Plejd light {self.name}: {err}"
+            ) from err
