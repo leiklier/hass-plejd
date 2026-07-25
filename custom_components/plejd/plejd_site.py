@@ -13,7 +13,11 @@ from homeassistant.helpers.storage import Store
 
 from home_assistant_bluetooth import BluetoothServiceInfoBleak
 
-from pyplejd import (
+# NOTE: pyplejd is vendored into this integration (custom_components/plejd/
+# pyplejd) and imported relatively. Home Assistant may still have an older
+# upstream pyplejd installed in the environment; the relative import below
+# guarantees this integration always runs the vendored fork regardless.
+from .pyplejd import (
     PlejdManager,
     ConnectionError,
     AuthenticationError,

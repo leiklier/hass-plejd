@@ -12,4 +12,5 @@ custom_components/*/
 !.devcontainer/
 !.vscode/
 !.github/
+!scripts/
 !parse_json.py

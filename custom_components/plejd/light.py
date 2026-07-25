@@ -10,7 +10,7 @@ from homeassistant.core import callback, HomeAssistant
 from homeassistant.exceptions import HomeAssistantError
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 
-from pyplejd import PlejdWriteError
+from .pyplejd import PlejdWriteError
 
 from .plejd_site import dt, get_plejd_site_from_config_entry, PlejdSite
 from .plejd_entity import PlejdDeviceBaseEntity
@@ -99,10 +99,12 @@ class PlejdLight(PlejdDeviceBaseEntity, LightEntity):
                 f"Failed to send command to Plejd light {self.name}: {err}"
             ) from err
 
-    async def async_turn_off(self, **_) -> None:
+    async def async_turn_off(
+        self, transition: float | None = None, **_
+    ) -> None:
         """Turn the light off."""
         try:
-            await self.device.turn_off()
+            await self.device.turn_off(transition=transition)
         except PlejdWriteError as err:
             raise HomeAssistantError(
                 f"Failed to send command to Plejd light {self.name}: {err}"

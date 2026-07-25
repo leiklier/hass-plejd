@@ -22,7 +22,6 @@
     "pyplejd"
   ],
   "requirements": [
-    "pyplejd @ git+https://github.com/leiklier/pyplejd.git@v0.22.0-fork.1",
     "pydantic"
   ],
   "version": "0.22.0-fork.1"
