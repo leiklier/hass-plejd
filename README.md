@@ -12,13 +12,18 @@
 > ### What this fork changes
 >
 > Integration (`hass-plejd`):
-> - Declares `LightEntityFeature.TRANSITION` and passes `transition` through, so
->   fade requests are no longer silently stripped by Home Assistant.
+> - Declares `LightEntityFeature.TRANSITION` and passes `transition` through
+>   (including fade-to-off), so fade requests are no longer silently stripped by
+>   Home Assistant.
 > - Maps failed mesh writes to `HomeAssistantError`, so a dropped command fails
 >   the service call visibly instead of silently no-op-ing.
-> - Installs the forked `pyplejd` from git tag `v0.22.0-fork.1`.
+> - **Vendors** the forked `pyplejd` into `custom_components/plejd/pyplejd/` and
+>   imports it relatively, so the fork's library code always runs even if an
+>   older upstream `pyplejd` is already installed in the environment. The
+>   [pyplejd fork repo](https://github.com/leiklier/pyplejd) is the source of
+>   truth; the vendored copy is refreshed with `scripts/sync_vendor.sh`.
 >
-> Library (`pyplejd`, on branch `reliability`):
+> Library (`pyplejd`, on branch `reliability`, tag `v0.22.0-fork.2`):
 > - `PlejdMesh.connected` now checks the link is actually live (`is_connected`),
 >   not merely that a client handle exists.
 > - Writes surface a typed `PlejdWriteError` after one quick reconnect-and-retry
@@ -45,9 +50,9 @@
 > 3. Install **Plejd BLE** from HACS (it will show version `0.22.0-fork.1`).
 > 4. Restart Home Assistant. Your existing Plejd config entry is preserved.
 >
-> On first start HACS/HA installs the forked `pyplejd` directly from git
-> (`pyplejd @ git+https://github.com/leiklier/pyplejd.git@v0.22.0-fork.1`), which
-> requires outbound access to github.com from the Home Assistant host.
+> The forked `pyplejd` library is bundled with the integration (vendored), so
+> no extra download or outbound git access is required at install time. The only
+> pip requirement is `pydantic` (already present in Home Assistant).
 >
 > No live-hardware BLE testing has been performed on these patches; they are
 > covered by unit tests only and are intended for a live soak before any upstream
