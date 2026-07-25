@@ -19,10 +19,11 @@
   "iot_class": "local_push",
   "issue_tracker": "https://github.com/leiklier/hass-plejd/issues",
   "loggers": [
-    "pyplejd"
+    "pyplejd",
+    "custom_components.plejd.pyplejd"
   ],
   "requirements": [
     "pydantic"
   ],
-  "version": "0.22.0-fork.1"
+  "version": "0.22.0-fork.2"
 }
