@@ -1,5 +1,6 @@
 """Diagnostic support for Plejd."""
 
+from copy import deepcopy
 from typing import TypeVar
 from .pyplejd import PlejdManager
 from homeassistant.config_entries import ConfigEntry
@@ -80,9 +81,14 @@ def redact(data: T, keys: dict) -> T:
 async def async_get_config_entry_diagnostics(
     hass: HomeAssistant, config_entry: ConfigEntry
 ):
-    """Return the plejd site configuration from the cloud."""
+    """Return the plejd site configuration from the cloud, and what writes cost."""
 
     site: PlejdSite = get_plejd_site_from_config_entry(hass, config_entry)
     plejdManager: PlejdManager = site.manager
     sitedata = await plejdManager.get_raw_sitedata()
-    return redact(sitedata, REDACT_KEYS)
+    # A copy: the manager keeps the original, keys and all, to start from when the cloud
+    # cannot be reached.
+    return {
+        **redact(deepcopy(sitedata), REDACT_KEYS),
+        "link": plejdManager.mesh.timings,
+    }
