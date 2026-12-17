@@ -25,5 +25,5 @@
   "requirements": [
     "pydantic"
   ],
-  "version": "0.22.0-fork.3"
+  "version": "0.22.0-fork.4"
 }

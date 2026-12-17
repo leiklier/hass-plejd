@@ -37,6 +37,14 @@
 > - Adds software `transition` support: a cancellable per-device brightness ramp
 >   (~150 ms steps), latest-command-cancels-previous.
 > - Adds an experimental group/room dim write API (untested on live hardware).
+> - Commands go before fades on the one link to the mesh (`0.22.0-fork.4`): a
+>   dimmer moved while other lamps fade no longer waits behind their steps.
+> - A fade starts from the level last written, not the one last reported, so one
+>   that replaces another no longer makes the lamp jump back (`0.22.0-fork.4`).
+> - The integration's diagnostics have a `link` section: what the latest pings
+>   (which end at the gateway) and mesh writes took. Pings about as slow as
+>   writes put the cost in the Bluetooth connection; much faster ones put it in
+>   the mesh.
 >
 > ### Installing this fork via HACS
 >
